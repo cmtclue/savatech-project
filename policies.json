@@ -1,0 +1,15 @@
+{
+  "REQ-1798019852192": {
+    "policy_number": "BRT-1001",
+    "request_id": "REQ-1798019852192",
+    "customer": {
+      "name": "Test Friend ",
+      "phone": "0119575631"
+    },
+    "product": "Boda Shield",
+    "status": "ACTIVE",
+    "created_at": "2026-12-23T09:57:32.714Z",
+    "customer_phone": "0119575631",
+    "mpesa_receipt": "QK5702376"
+  }
+}

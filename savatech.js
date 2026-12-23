@@ -1,11 +1,14 @@
 const express = require('express');
 const crypto = require('crypto');
+const fs = require('fs');
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 const SECRET = 'savatech-secret-123';
 const BRITAM_URL = 'http://localhost:4000';
 let db = {};
+try { db = JSON.parse(fs.readFileSync('policies.json', 'utf8')); } catch(e) { db = {}; }
+function save() { fs.writeFileSync('policies.json', JSON.stringify(db, null, 2)); }
 function verifySignature(body, signature) {
   const expected = crypto.createHmac('sha256', SECRET).update(JSON.stringify(body)).digest('hex');
   return expected === signature;
@@ -16,18 +19,19 @@ app.post('/create-from-form', async (req, res) => {
   const r = await fetch(BRITAM_URL + '/policy/issue', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ request_id, customer: { name, phone }, product: 'Boda Shield' }) });
   const policy = await r.json();
   db[request_id] = { ...policy, customer_phone: phone };
+  save();
   res.redirect('/');
 });
 app.post('/pay/:policy_number', (req, res) => {
   const p = Object.values(db).find(x => x.policy_number === req.params.policy_number);
-  if (p) { p.status = 'ACTIVE'; p.mpesa_receipt = 'QK' + Math.floor(1000000 + Math.random() * 9000000); }
+  if (p) { p.status = 'ACTIVE'; p.mpesa_receipt = 'QK' + Math.floor(1000000 + Math.random() * 9000000); save(); }
   res.redirect('/');
 });
 app.post('/webhook/britam', (req, res) => {
   const sig = req.headers['x-savatech-signature'];
   if (!verifySignature(req.body, sig)) return res.status(401).json({ error: 'Invalid signature' });
   const { request_id, mpesa_receipt } = req.body;
-  if (db[request_id]) { db[request_id].status = 'ACTIVE'; db[request_id].mpesa_receipt = mpesa_receipt; }
+  if (db[request_id]) { db[request_id].status = 'ACTIVE'; db[request_id].mpesa_receipt = mpesa_receipt; save(); }
   res.json({ ok: true });
 });
 app.get('/', (req, res) => {
