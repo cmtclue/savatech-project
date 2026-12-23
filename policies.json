@@ -10,6 +10,16 @@
     "status": "ACTIVE",
     "created_at": "2026-12-23T09:57:32.714Z",
     "customer_phone": "0119575631",
-    "mpesa_receipt": "QK5702376"
+    "mpesa_receipt": "QK6209519",
+    "claims": [
+      {
+        "id": "CLM-1798020590574",
+        "reason": "Accident",
+        "amount": "3000",
+        "status": "APPROVED",
+        "date": "2026-12-23"
+      }
+    ],
+    "expiry": "2027-01-22"
   }
 }
